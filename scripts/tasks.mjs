@@ -279,7 +279,7 @@ async function main() {
       assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
       const notes = await readFile("CHANGELOG.md", "utf8");
       assert(notes.startsWith(`# Changelog\n\n## ${manifest.version} `));
-      console.log(`Release candidate v${manifest.version} verified: ${hash(zip)}`);
+      console.log(`Verified v${manifest.version} SHA256 ${hash(zip)}`);
       break;
     }
     default:
