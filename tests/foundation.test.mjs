@@ -35,13 +35,24 @@ test("cleanup cannot target source or a parent directory", async () => {
     await assert.rejects(cleanOutput(name));
 });
 
-test("unverified foundation cannot silently claim compatibility or release URLs", async () => {
+test("requires stable updates, pinned downloads and no untested claims", async () => {
   const manifest = await json(path.join(root, "module.json"));
   const pkg = await json(path.join(root, "package.json"));
   const compatibility = await json(
     path.join(root, "config/compatibility.json"),
   );
   validateManifest(manifest, pkg, compatibility);
+  for (const override of [
+    { manifest: "" },
+    { manifest: `${manifest.url}/blob/main/module.json` },
+    { download: "" },
+    { download: manifest.download.replace(manifest.version, "99.99.99") },
+    { download: manifest.download.replace("/download/", "/latest/") },
+  ]) {
+    assert.throws(() =>
+      validateManifest({ ...manifest, ...override }, pkg, compatibility),
+    );
+  }
   assert.throws(() =>
     validateManifest(
       { ...manifest, compatibility: { verified: "13" } },
@@ -104,22 +115,14 @@ test("official compiler round-trips stable IDs and document links", async () => 
   );
 });
 
-test("remote and release gates return failure without configured access", () => {
-  for (const args of [
-    ["deploy", "--dry-run"],
-    ["deploy"],
-    ["smoke"],
-    ["release"],
-  ]) {
+test("remote gates return failure without configured access", () => {
+  for (const args of [["deploy", "--dry-run"], ["deploy"], ["smoke"]]) {
     const result = spawnSync(process.execPath, ["scripts/tasks.mjs", ...args], {
       cwd: root,
       encoding: "utf8",
       env: { ...process.env, FVTT_DISABLE_REMOTE: "1" },
     });
     assert.equal(result.status, 1);
-    assert.match(
-      result.stderr,
-      /Remote workflow is not configured|Release blocked/,
-    );
+    assert.match(result.stderr, /Remote workflow is not configured/);
   }
 });

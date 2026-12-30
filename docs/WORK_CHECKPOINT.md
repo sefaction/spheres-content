@@ -1,5 +1,16 @@
 # Work checkpoint
 
+## First installable preview (#47)
+
+PR #45 merged at `8e54c33`. Both main checks passed and #46 closed.
+Branch `codex/foundry-release` prepares v0.1.0 for Foundry installation.
+See #47 for review, CI and publication status. No pack changes or migration.
+Earlier alpha smoke results do not establish clean installation of the ZIP.
+The designated remote profile is unavailable in the publishing workspace.
+Verify the manifest and ZIP on release, then check installation in the test world.
+
+## Previous content checkpoint
+
 Updated: 2026-10-18 (work began 2026-09-19 local time).
 
 ## Approved integration; stop after the completed compound group

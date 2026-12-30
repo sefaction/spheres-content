@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.1.0-alpha.6 - Unreleased
+## 0.1.0 - First installable preview
+
+- Add an update manifest and versioned ZIP with all five compiled compendia.
+- Includes the alpha work below and subsequent physical item reviews through #45.
+- Requires PF1 and pf1spheres 0.9.0 or newer. Mechanics and artwork remain
+  incomplete. No migration of existing world copies or verified version claim.
+
+## 0.1.0-alpha.6 - Development
 
 - Correct Hidden Blade to a native +3 martial longsword with PF1's reviewed
   attack profile, caster level, Illusion aura and system artwork. Apply its +3
