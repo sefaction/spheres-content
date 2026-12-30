@@ -84,9 +84,11 @@ export function validateManifest(manifest, pkg, compatibility) {
     {},
     "Untested compatibility claims are prohibited",
   );
-  assert(
-    !manifest.manifest && !manifest.download,
-    "Release URLs require an approved release workflow",
+  const releases = `${manifest.url}/releases`;
+  assert.equal(manifest.manifest, `${releases}/latest/download/module.json`);
+  assert.equal(
+    manifest.download,
+    `${releases}/download/v${manifest.version}/${moduleId}.zip`,
   );
   for (const name of ["readme", "changelog", "license"])
     safeRelative(manifest[name]);

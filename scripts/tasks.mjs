@@ -253,11 +253,35 @@ async function main() {
     case "smoke":
       await smokeRemote(process.argv.includes("--semantic"));
       break;
-    case "release":
+    case "release": {
       await manifestCheck();
-      throw new Error(
-        "Release blocked: no integration-test evidence, approved release version, or release URLs. See docs/TESTING.md.",
-      );
+      const { manifest } = await load();
+      const commit = execFileSync("git", ["rev-parse", "HEAD"], {
+        encoding: "utf8",
+      }).trim();
+      const dirty = execFileSync("git", ["status", "--porcelain"], {
+        encoding: "utf8",
+      }).trim();
+      assert(!dirty, "Release blocked by uncommitted changes");
+      const verified = await json(".build/verified.json");
+      const zip = await readFile(`.build/${moduleId}.zip`);
+      assert.deepEqual(verified, { commit, dirty: false, sha256: hash(zip) });
+      const expected = {};
+      for (const file of await files("dist")) {
+        const name = path.relative("dist", file).split(path.sep).join("/");
+        expected[name] = await readFile(file);
+      }
+      const entries = validateArchive(zip, expected);
+      assert.deepEqual(expected["module.json"], await readFile("module.json"));
+      for (const pack of manifest.packs) {
+        assert(entries[`${pack.path}/CURRENT`], `Missing pack: ${pack.name}`);
+      }
+      assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+      const notes = await readFile("CHANGELOG.md", "utf8");
+      assert(notes.startsWith(`# Changelog\n\n## ${manifest.version} `));
+      console.log(`Release candidate v${manifest.version} verified: ${hash(zip)}`);
+      break;
+    }
     default:
       throw new Error("Unknown task");
   }

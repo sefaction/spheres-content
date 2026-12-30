@@ -85,9 +85,12 @@ are unchanged. The final deployment receipt and PR identify the review commit.
 - Validate representative compendium entries, drag/drop, bonuses, stacking, and conditional notes.
 - For a release, validate actual install/update from its manifest and versioned ZIP.
 
-The `release:check` command currently fails closed. Release/tag/manifest publishing
-automation will be implemented after the first tested candidate and an agreed
-distribution approach. No CI job deploys or publishes anything.
+After `npm run verify`, run `npm run release:check` on the same clean commit.
+The check compares the verified archive hash and commit, unpacks the ZIP,
+checks pack markers and compares its root manifest with the release manifest.
+CI builds alone do not publish. Release automation checks the anonymous
+manifest and ZIP against the verified build. Test the public URL in Foundry
+separately before making a runtime compatibility claim.
 
 ## Bootstrap workflow exception
 
